@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: afaq-foundation-api
+    runtime: python
+    plan: starter
+    region: frankfurt
+    rootDir: Backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python seed.py && gunicorn --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /api
+    disk:
+      name: afaq-foundation-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_PATH
+        value: /var/data/afaq.db
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: CORS_ORIGINS
+        sync: false
