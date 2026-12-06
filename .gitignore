@@ -1,7 +1,14 @@
 Backend/venv/
+Backend/data/*.db
 Frontend/node_modules/
+Frontend/dist/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
 
 .env
+.env.*
+!.env.example
 .DS_Store
