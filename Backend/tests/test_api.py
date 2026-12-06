@@ -247,3 +247,20 @@ def test_volunteer_registration(client):
     assert volunteer["member_id"] == member_id
     assert volunteer["event_id"] == event_id
     
+
+def test_update_project_status_accepts_upcoming(client):
+    project_id = repository.create_project(
+        title="Upcoming Project",
+        description="Project launching soon.",
+        category="Education",
+        location="Nairobi",
+        target_amount=25000
+    )
+
+    response = client.patch(
+        f"/api/projects/{project_id}/status",
+        json={"status": "upcoming"}
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "upcoming"
