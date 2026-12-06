@@ -1,64 +1,29 @@
-const API_URL = "http://127.0.0.1:5000/api";
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:5000"
+).replace(/\/$/, "");
 
+const API_URL = `${API_BASE_URL}/api`;
 
-export async function loginUser(email, password) {
-  const response = await fetch(
-    `${API_URL}/auth/login`,
-    {
-      method: "POST",
+async function authRequest(path, payload) {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload),
+  });
 
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      body: JSON.stringify({
-        email,
-        password,
-      }),
-    }
-  );
-
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(
-      data.error || "Unable to sign in."
-    );
+    throw new Error(data.error || "Authentication request failed.");
   }
 
   return data;
 }
 
+export function loginUser(email, password) {
+  return authRequest("/auth/login", {email, password});
+}
 
-export async function registerUser(
-  name,
-  email,
-  password
-) {
-  const response = await fetch(
-    `${API_URL}/auth/register`,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      body: JSON.stringify({
-        name,
-        email,
-        password,
-      }),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.error || "Unable to create account."
-    );
-  }
-
-  return data;
+export function registerUser(name, email, password) {
+  return authRequest("/auth/register", {name, email, password});
 }
