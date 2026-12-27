@@ -1,4 +1,4 @@
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, Link, Navigate } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 
@@ -48,8 +48,17 @@ function Public({ children }) {
 }
 
 
+function SignedIn({ children }) {
+  return localStorage.getItem("afaqToken") ? children : <Navigate to="/login" replace />;
+}
+
+
 export default function App() {
   return (
+    <>
+    <p role="note" style={{ margin: 0, padding: "8px 16px", textAlign: "center", background: "#fff3cd", color: "#533f03" }}>
+      Demo site: projects and figures are sample data. No real donations are accepted.
+    </p>
     <Routes>
 
       {/* Home */}
@@ -78,7 +87,7 @@ export default function App() {
       {/* Dashboard */}
       <Route
         path="/dashboard"
-        element={<Dashboard />}
+        element={<SignedIn><Dashboard /></SignedIn>}
       />
 
 
@@ -154,5 +163,6 @@ export default function App() {
       ))}
 
     </Routes>
+    </>
   );
 }
