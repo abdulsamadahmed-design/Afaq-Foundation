@@ -21,5 +21,7 @@ services:
         value: "false"
       - key: CORS_ORIGINS
         sync: false
+      - key: DEMO_MODE
+        value: "true"
       - key: JWT_SECRET
         sync: false

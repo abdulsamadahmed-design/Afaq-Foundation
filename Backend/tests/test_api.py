@@ -345,3 +345,17 @@ def test_member_cannot_create_project_or_list_private_records(
     assert create_project_response.status_code == 403
     assert project_donations_response.status_code == 403
     assert event_volunteers_response.status_code == 403
+
+
+def test_demo_mode_blocks_donations(client, monkeypatch):
+    monkeypatch.setenv("DEMO_MODE", "true")
+
+    response = client.post(
+        "/api/donations",
+        json={},
+        headers={"Authorization": "Bearer " + create_token(
+            repository.get_user(repository.create_user("Demo", "demo@example.com"))
+        )},
+    )
+
+    assert response.status_code == 403

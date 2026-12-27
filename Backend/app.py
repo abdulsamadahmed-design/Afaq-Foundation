@@ -133,6 +133,9 @@ def change_project_status(project_id):
 @app.post("/api/donations")
 @login_required()
 def add_donation():
+    if os.getenv("DEMO_MODE") == "true":
+        return jsonify({"error": "Donations are disabled in this demo."}), 403
+
     data = request.get_json(silent=True) or {}
     try:
         donation_id = repository.create_donation(
