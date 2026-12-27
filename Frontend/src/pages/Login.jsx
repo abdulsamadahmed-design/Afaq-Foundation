@@ -34,6 +34,7 @@ export default function Login() {
         "afaqUser",
         JSON.stringify(data.user)
       );
+      localStorage.setItem("afaqToken", data.token);
 
       navigate("/dashboard");
     } catch (err) {

@@ -5,7 +5,14 @@ const API_BASE_URL = (
 const API_URL = `${API_BASE_URL}/api`;
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_URL}${path}`, options);
+  const token = localStorage.getItem("afaqToken");
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      ...options.headers,
+      ...(token ? {Authorization: `Bearer ${token}`} : {}),
+    },
+  });
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {

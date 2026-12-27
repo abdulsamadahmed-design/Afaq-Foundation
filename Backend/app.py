@@ -1,11 +1,12 @@
 import os
 
-from flask import Flask, jsonify, request
+from flask import Flask, g, jsonify, request
 from flask_cors import CORS
 
 import auth
 import repository
 from database import create_tables
+from tokens import create_token, login_required
 
 
 app = Flask(__name__)
@@ -51,7 +52,8 @@ def register():
         )
         return jsonify({
             "message": "Registration successful.",
-            "user": public_user(user)
+            "user": public_user(user),
+            "token": create_token(user)
         }), 201
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
@@ -67,7 +69,8 @@ def login():
         )
         return jsonify({
             "message": "Login successful.",
-            "user": public_user(user)
+            "user": public_user(user),
+            "token": create_token(user)
         })
     except ValueError as error:
         return jsonify({"error": str(error)}), 401
@@ -87,6 +90,7 @@ def project_details(project_id):
 
 
 @app.post("/api/projects")
+@login_required("project_manager", "admin", "super_admin")
 def add_project():
     data = request.get_json(silent=True) or {}
     try:
@@ -111,6 +115,7 @@ def add_project():
 
 
 @app.patch("/api/projects/<int:project_id>/status")
+@login_required("project_manager", "admin", "super_admin")
 def change_project_status(project_id):
     data = request.get_json(silent=True) or {}
     try:
@@ -126,11 +131,12 @@ def change_project_status(project_id):
 
 
 @app.post("/api/donations")
+@login_required()
 def add_donation():
     data = request.get_json(silent=True) or {}
     try:
         donation_id = repository.create_donation(
-            donor_id=data.get("donor_id"),
+            donor_id=g.current_user_id,
             project_id=data.get("project_id"),
             amount=data.get("amount", 0),
             payment_method=data.get("payment_method", "M-Pesa"),
@@ -142,6 +148,7 @@ def add_donation():
 
 
 @app.get("/api/projects/<int:project_id>/donations")
+@login_required("project_manager", "admin", "super_admin")
 def project_donations(project_id):
     project = repository.get_project(project_id)
     if project is None:
@@ -155,6 +162,7 @@ def events():
 
 
 @app.post("/api/events")
+@login_required("project_manager", "admin", "super_admin")
 def add_event():
     data = request.get_json(silent=True) or {}
     try:
@@ -171,11 +179,12 @@ def add_event():
 
 
 @app.post("/api/events/<int:event_id>/volunteers")
+@login_required()
 def add_volunteer(event_id):
     data = request.get_json(silent=True) or {}
     try:
         volunteer_id = repository.register_volunteer(
-            member_id=data.get("member_id"),
+            member_id=g.current_user_id,
             event_id=event_id
         )
         return jsonify(repository.get_volunteer(volunteer_id)), 201
@@ -184,6 +193,7 @@ def add_volunteer(event_id):
 
 
 @app.get("/api/events/<int:event_id>/volunteers")
+@login_required("project_manager", "admin", "super_admin")
 def event_volunteers(event_id):
     event = repository.get_event(event_id)
     if event is None:
